@@ -174,7 +174,7 @@ choices. Exit Game sends `focusBackButton`, or navigates to the hub when standal
   main menu. `css/playful.css`: the shared playful look across every screen.
 - `images/scenes/`: 41 unique illustrations. `images/collections/`: six tiles.
   Each is 1280×800 WebP, under 150,000 bytes; together 6,387,964 bytes.
-- The catalog tile is `../../../images/games/narbeswitchsongs.png`, 1280×720 PNG.
+- The catalog tile is `images/games/narbeswitchsongs.png` in the `bennyshub` repository (served at `/bennyshub/images/games/narbeswitchsongs.png`), 1280×720 PNG.
   All illustration prompts and the tile prompt are preserved in
   [generation-prompts.json](images/generation-prompts.json). Artwork used the
   built-in imagegen tool; browser canvas encoding supplied the requested sizes.
