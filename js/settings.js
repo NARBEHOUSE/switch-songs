@@ -11,7 +11,10 @@ window.NSS = window.NSS || {};
 NSS.Settings = (function () {
     'use strict';
 
-    const KEY = 'nss-settings-v1';
+    // Songs and Switch Stories share an origin and the initials NSS. Never write
+    // the legacy key again. Doing so reset the other game's contrast and sound.
+    const KEY = 'narbe-switch-songs-settings-v1';
+    const LEGACY_KEY = 'nss-settings-v1';
 
     /** Same list as Magic Button and Animal Friends: colour, then a ring of its own ink. */
     const HIGHLIGHT_COLORS = [
@@ -57,14 +60,30 @@ NSS.Settings = (function () {
     }
 
     function load() {
+        let firstLoad = false;
         try {
             const raw = localStorage.getItem(KEY);
-            if (raw) settings = Object.assign({}, DEFAULTS, JSON.parse(raw));
+            firstLoad = raw === null;
+            const saved = JSON.parse(firstLoad ? localStorage.getItem(LEGACY_KEY) : raw);
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+                // Old saves can contain fields from both games. The look identifies
+                // the last writer of the overlapping volume, sound and highlight.
+                if (typeof saved.showNextKey === 'boolean') settings.showNextKey = saved.showNextKey;
+                if (typeof saved.keyLabels === 'boolean') settings.keyLabels = saved.keyLabels;
+                if (!firstLoad || saved.look === 'studio' || saved.look === 'contrast') {
+                    settings.look = saved.look;
+                    settings.sound = saved.sound;
+                    settings.highlightStyle = saved.highlightStyle;
+                    if (Number.isInteger(saved.volumeIndex)) settings.volumeIndex = saved.volumeIndex;
+                    if (Number.isInteger(saved.highlightColorIndex)) settings.highlightColorIndex = saved.highlightColorIndex;
+                }
+            }
         } catch (e) {
             console.warn('[NSS] Could not read settings:', e);
             settings = Object.assign({}, DEFAULTS);
         }
         clamp();
+        if (firstLoad) save();
     }
 
     function save() {

@@ -158,8 +158,9 @@ choices. Exit Game sends `focusBackButton`, or navigates to the hub when standal
   picture outside the results card; the card's area is excluded from the effects,
   including after resizing or scrolling, so only the static picture shows through.
   Leaving results clears the particles; Reduced Motion uses the static badge.
-- `nss-settings-v1` stores local settings. Speech, voice, Auto and speed remain
-  owned by the shared managers; other global scan options stay in Hub Settings.
+- `narbe-switch-songs-settings-v1` stores Songs settings. The old
+  `nss-settings-v1` is read only for migration. Writing it can reset Switch
+  Stories preferences. Speech, voice and scanning remain shared through the Hub.
 - Piano notes are synthesized as 1.5-second WAVs with a hammer transient and
   decaying harmonics. All 24 notes prewarm in small slices. SafeAudio plays them.
   Speech ducks playback. Backing Beat has been removed from Switch Songs;
