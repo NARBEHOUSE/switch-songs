@@ -13,7 +13,17 @@ NSS.UI = (function () {
     'use strict';
 
     const SCREENS = ['menu', 'categories', 'songs', 'song', 'free', 'songend', 'pause', 'settings', 'help'];
-    const OPTIONS_HINT = 'Press to pull up the Pause Menu with more options.';
+    const OPTIONS_HINT = 'Choose to open the Pause menu.';
+    function pauseHint() {
+        const { tap, select } = window.NarbeSwitchInput.hints();
+        return tap ? 'Choose Options to pause.' : 'Choose Options or hold ' + select + ' to pause.';
+    }
+    function beginHint() {
+        return 'Choose Play Each Note, then press ' + window.NarbeSwitchInput.label('select') + ' to play.';
+    }
+    function noteHint() {
+        return 'Press ' + window.NarbeSwitchInput.label('select') + ' to play each note.';
+    }
     let screen = 'menu';
     let settingsFrom = 'menu', helpFrom = 'menu', pauseFrom = 'song';
     let songCategory = 'nursery';
@@ -127,7 +137,7 @@ NSS.UI = (function () {
         el.categories = node('section', 'nss-screen nss-center', el.root);
         const cc = card(el.categories, 'Familiar Favorites');
         cc.classList.add('nss-card-wide');
-        node('p', 'nss-sub', cc, 'Choose a collection. Choose Options or hold Enter to pause.');
+        node('p', 'nss-sub', cc, 'Choose a collection. Choose Options to pause.');
         el.categoryList = node('div', 'nss-songlist', cc);
         M().CATEGORIES.forEach(function (category) {
             const b = valueButton('nss-item nss-song-choice', el.categoryList, category.name);
@@ -142,7 +152,7 @@ NSS.UI = (function () {
         const sc = card(el.songs, '');
         el.songsTitle = sc._title;
         sc.classList.add('nss-card-wide');
-        node('p', 'nss-sub', sc, 'Choose a song. Choose Options or hold Enter to pause.');
+        node('p', 'nss-sub', sc, 'Choose a song. Choose Options to pause.');
         el.songList = node('div', 'nss-songlist', sc);
         browseActions(sc, 'songs');
 
@@ -293,10 +303,10 @@ NSS.UI = (function () {
         const song = NSS.Song.current();
         const line = {
             menu: 'NARBE Switch Songs. Play Songs or Free Play.',
-            categories: 'Familiar favorites. Choose a collection. Choose Options or hold Enter to pause.',
-            songs: el.songsTitle.textContent + '. Choose a song. Choose Options or hold Enter to pause.',
-            song: song ? song.song.name + '. Choose Play Each Note, then press Enter to play.' : '',
-            free: 'Free Play. Choose the whole keyboard to scan individual keys. After the last key, choose the keyboard to start again, or scan to Replay My Song, Delete Note and Options. Auto Scan enters the keys only when you choose the keyboard. Hold Enter to pause. Your last ten notes are saved.',
+            categories: 'Familiar favorites. Choose a collection. ' + pauseHint(),
+            songs: el.songsTitle.textContent + '. Choose a song. ' + pauseHint(),
+            song: song ? song.song.name + '. ' + beginHint() : '',
+            free: 'Free Play. Choose the whole keyboard to scan individual keys. After the last key, choose the keyboard to start again, or scan to Replay My Song, Delete Note and Options. ' + pauseHint() + ' Your last ten notes are saved.',
             songend: song ? 'You played ' + song.song.name + '. ' + el.endMessage.textContent : '',
             pause: 'Paused.',
             settings: 'Settings.',
@@ -412,14 +422,13 @@ NSS.UI = (function () {
         const selected = NSS.Input.state()?.id;
         el.songHint.textContent = selected === 'song:options' ? OPTIONS_HINT : message || (NSS.Sound.isListening()
             ? 'Listening to the song. Your place is saved.'
-            : selected === 'song:play' ? 'Press Enter to play each note. Hold Enter to pause.'
-                : 'Choose Play Each Note, then press Enter to play.');
+            : selected === 'song:play' ? noteHint() + ' ' + pauseHint() : beginHint());
     }
 
     function chooseEachNote() {
         NSS.Song.stopListening();
         NSS.Input.align('song:play');
-        NSS.Input.announce('Keyboard. Press Enter to play each note. Hold Enter to pause.');
+        NSS.Input.announce('Keyboard. ' + noteHint() + ' ' + pauseHint());
     }
 
     function updatePiano() {
@@ -487,7 +496,7 @@ NSS.UI = (function () {
     function songScannables() {
         return [
             { id: 'song:each-note', el: el.songEachNote, speak: 'Play Each Note. Choose to highlight the keyboard.', action: chooseEachNote },
-            { id: 'song:play', el: el.piano, speak: 'Keyboard. Press Enter to play each note.', quiet: true, action: function () { NSS.Game.note(); } },
+            { id: 'song:play', el: el.piano, speak: 'Keyboard. ' + noteHint(), quiet: true, action: function () { NSS.Game.note(); } },
             { id: 'song:listen', el: el.songListen, speak: function () { return NSS.Sound.isListening() ? 'Stop Listening' : 'Listen to Song'; }, action: function () { NSS.Song.toggleListening(); } },
             { id: 'song:options', el: el.songOptions, speak: 'Options. ' + OPTIONS_HINT, action: function () { NSS.Game.pause(); } }
         ];
@@ -554,16 +563,13 @@ NSS.UI = (function () {
 
     /** Printed AND read aloud from these same lines, so the two never drift. */
     function helpLines() {
-        let auto = false;
-        try { auto = !!window.NarbeScanManager.getSettings().autoScan; } catch (e) { /* no scan manager */ }
         return [
-            auto ? 'The highlight moves by itself. *Enter* chooses.'
-                 : '*Tap Space* to move. *Hold Space* to go back. *Enter* chooses.',
-            '*Play Songs:* Choose a song, then *Play Each Note*. Press *Enter* for each note, at your own pace.',
+            window.NarbeSwitchInput.menuHint(),
+            '*Play Songs:* Choose a song, then *Play Each Note*. Press *' + window.NarbeSwitchInput.label('select') + '* for each note, at your own pace.',
             '*Listen to Song:* Hear the song play for you.',
             '*Free Play:* Choose the keyboard, then choose keys to make music. You can also tap or click keys.',
             '*Replay My Song* plays your last 10 notes. *Delete Note* lets you choose one to remove.',
-            'To pause, choose *Options* or *hold Enter*. *I Need Help* calls a helper.'
+            pauseHint() + ' *I Need Help* calls a helper.'
         ];
     }
 
@@ -587,7 +593,16 @@ NSS.UI = (function () {
             document.removeEventListener('pointerdown', onPress, true);
             NSS.Input.setEnabled(true);
         };
-        const onPress = function () { NSS.Voice.cancel(); release(); };
+        const onPress = function (event) {
+            // The switch stopping the reading must not also select Read again.
+            if (event.type === 'keydown' && ['Enter', 'NumpadEnter', 'Space'].includes(event.code)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (event.repeat) return;
+            }
+            NSS.Voice.cancel();
+            release();
+        };
         NSS.Input.setEnabled(false);
         timer = setTimeout(release, Math.ceil(text.length / 13 * 1000) + 800);
         Promise.resolve(ticket.finished).then(function (r) { if (r && r.reason !== 'timeout') release(); });
@@ -662,10 +677,7 @@ NSS.UI = (function () {
             {
                 id: 'auto', label: 'Auto Scan', value: function () { return autoOn() ? 'One Switch' : 'Two Switches'; },
                 action: function () { try { sm().toggleAutoScan(); } catch (e) { /* none */ } },
-                after: function () {
-                    return autoOn() ? 'Auto scan on. One switch. The highlight moves by itself and Enter chooses.'
-                        : 'Auto scan off. Two switches. Space moves the highlight and Enter chooses.';
-                }
+                after: () => window.NarbeSwitchInput.autoHint()
             },
             {
                 id: 'speed', label: 'Scan Speed', value: speedLabel,

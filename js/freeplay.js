@@ -24,9 +24,14 @@ NSS.FreePlay = (function () {
     let keyTimer = null, motionTimer = null, replayFrame = null, replaying = false, replayIndex = -1;
     let deleting = false, noteChoices = [], choosingKeys = false, openingKeys = false;
     let holdBar;
-    const KEY_HINT = 'Choose a key. Hold down the space bar to go back. Your last 10 notes are saved.';
-    const DEFAULT_HINT = 'Choose the keyboard, then press Enter to choose individual keys. Or scan to the buttons below.';
-    function idleHint() { return choosingKeys ? KEY_HINT : DEFAULT_HINT; }
+    function defaultHint() {
+        return 'Choose the keyboard, then press ' + window.NarbeSwitchInput.label('select') + ' to choose individual keys. Or scan to the buttons below.';
+    }
+    function idleHint() {
+        if (!choosingKeys) return defaultHint();
+        const { scan, reverse } = window.NarbeSwitchInput.hints();
+        return 'Choose a key.' + (reverse ? ' Hold ' + scan + ' to scan backward.' : '') + ' Your last 10 notes are saved.';
+    }
 
     function loadNotes() {
         try {
@@ -129,7 +134,7 @@ NSS.FreePlay = (function () {
             return key;
         });
         const foot = node('div', 'nss-song-foot', parent);
-        hint = node('p', 'nss-hint', foot, DEFAULT_HINT);
+        hint = node('p', 'nss-hint', foot, defaultHint());
         const actions = node('div', 'nss-song-actions', foot);
         replayButton = node('button', 'nss-btn nss-ctrl nss-listen', actions, 'Replay My Song');
         replayButton.type = 'button';
@@ -229,7 +234,7 @@ NSS.FreePlay = (function () {
         renderHistory();
         if (savedNotes.length) showNote(savedNotes[savedNotes.length - 1]);
         else caption.textContent = 'Your music';
-        hint.textContent = DEFAULT_HINT;
+        hint.textContent = defaultHint();
     }
 
     function deleteNote(id) {

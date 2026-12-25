@@ -6,6 +6,12 @@ piano-key feedback and a shuffled completion celebration on the results screen.
 No score, timer or losing. The player supplies the rhythm. Free Play offers an
 individual-key piano for making their own music.
 
+## Hub switch controls
+
+Use **Scan** (Space by default) to move the highlight and **Select** (Enter) to choose. With **Auto Scan**, the highlight moves for you. In [Hub Settings](https://narbehouse.github.io/bennyshub/), you can change the buttons and choose whether a tap acts on press or on release. With **On Press** or hold shortcuts off, each tap acts once. To turn off Auto Scan in a game, select the same setting again to confirm.
+
+The Space, Enter and hold instructions below describe the default buttons with **On Release** and hold shortcuts enabled. Use your assigned Scan and Select buttons in their place.
+
 ## Play and access
 
 Main menu: Play Songs, Free Play, How to Play, Settings, Exit Game. Choose a collection and
